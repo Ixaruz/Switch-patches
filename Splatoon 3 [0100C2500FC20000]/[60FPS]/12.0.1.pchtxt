@@ -1,0 +1,36 @@
+@nsobid-90550D9101B015325E1A1C2D4195ADB462422D52
+
+# Splatoon 3 [0100C2500FC20000] v12.0.1 - 60FPS
+#
+# Scenes that are meant to run at 30 FPS mark themselves by setting bit 0 of
+# a global framework flag word (framework + 0x458). Framework code propagates
+# that bit into the game system's low-rate flag (gameSystem + 0x222, bit 0).
+# While that flag is set, the main update loop skips every other tick, which
+# limits the scene to 30 FPS.
+#
+# The instructions patched below merge the per-scene condition into bit 0 of
+# framework + 0x458 with an ORR instruction. Replacing them with ORR #0x3c
+# keeps bit 0 clear and preserves the other flag bits, so scenes always use
+# the normal full-rate (60 FPS) update path.
+#
+# The original patch came from https://github.com/Fl4sh9174/Switch-Emulator-Ultrawide-FPS-Mods
+# and was adapted by me to work on v12.0.0.
+
+@flag print_values
+@flag offset_shift 0x100
+
+// Clear the 30 FPS scene flag bit at every setter site
+@enabled
+012223E8 490D1E32
+01222C78 490D1E32
+0159866C 490D1E32
+015C8300 490D1E32
+015C83A8 490D1E32
+020C0818 480D1E32
+020C0864 480D1E32
+03A61114 490D1E32
+03A61D14 490D1E32
+03A62034 490D1E32
+03A621E8 490D1E32
+03A62260 490D1E32
+@stop
