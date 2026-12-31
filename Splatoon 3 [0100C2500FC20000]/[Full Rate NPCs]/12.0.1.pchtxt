@@ -1,0 +1,35 @@
+@nsobid-90550D9101B015325E1A1C2D4195ADB462422D52
+
+# Splatoon 3 [0100C2500FC20000] v12.0.1 - Full Rate NPCs
+
+# Placed actors (including plaza residents) pass through
+# spl::ActorOptimizer, which assigns each actor an update interval from its
+# LOD/update-info rule and sets the actor's "skip this subsystem" bits
+# (actor + 0x4d4: 0x200/0x400/0x800/0x1000) whenever the interval counter has
+# not elapsed. The update path is selected by w28 (the rule interval loaded
+# from the matched update-info node at FUN_7102fba0e0). The remaining patches
+# force that interval to 1 and bypass the low-rate phase shortcut, so placed
+# actors update/animate every frame instead of every 2+ frames.
+
+@flag print_values
+@flag offset_shift 0x100
+
+@enabled
+// ActorOptimizer: force update interval = 1 for all placed actors
+// fallback path (idk when this is used yet)
+02FB9DA8 3C008052
+// disable low-rate phase shortcut
+02FB9DC4 1F2003D5
+// matched rule path
+02FBA0E0 3C008052
+@stop
+
+// alternative intervals to consider:
+// N=1 i.e. 60FPS   3C008052
+// N=2 i.e. 30FPS   5C008052
+// N=3 i.e. 20FPS   7C008052
+// N=4 i.e. 15FPS   9C008052
+// N=6 i.e. 10FPS   DC008052
+// N=8 i.e. 7.5FPS  1C018052
+// N=10 i.e. 6FPS   5C018052
+// (FPS numbers in relation to Scene)
